@@ -25,6 +25,8 @@ public class Project {
         this.manager = Objects.requireNonNull(manager);
 
         members = new HashSet<>();
+        members.add(manager);
+
         milestones = new HashSet<>();
         bugReports = new HashSet<>();
     }

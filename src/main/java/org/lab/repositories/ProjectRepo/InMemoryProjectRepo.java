@@ -1,11 +1,13 @@
 package org.lab.repositories.ProjectRepo;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.lab.dto.ProjectDTO;
 import org.lab.model.ProjectModel.Project;
+import org.lab.model.UserModel.User;
 
 public class InMemoryProjectRepo implements ProjectRepo {
     private final Map<UUID, Project> store = new HashMap<>();
@@ -18,4 +20,12 @@ public class InMemoryProjectRepo implements ProjectRepo {
         return project;
     }
 
+    @Override
+    public List<Project> getUserProjects(User user) {
+        return store.values().stream()
+                .filter((project) -> project.getMembers().stream()
+                        .anyMatch((projectMember) -> projectMember.user().equals(user)))
+                .toList();
+    }
+    
 }
