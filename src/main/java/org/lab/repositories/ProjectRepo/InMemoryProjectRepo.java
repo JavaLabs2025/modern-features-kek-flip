@@ -3,6 +3,7 @@ package org.lab.repositories.ProjectRepo;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.lab.dto.ProjectDTO;
@@ -21,11 +22,18 @@ public class InMemoryProjectRepo implements ProjectRepo {
     }
 
     @Override
+    public Optional<Project> getProjectById(String id) {
+        var uuid = UUID.fromString(id);
+        var project = Optional.ofNullable(store.get(uuid));
+        return project;
+    }
+
+    @Override
     public List<Project> getUserProjects(User user) {
         return store.values().stream()
                 .filter((project) -> project.getMembers().stream()
                         .anyMatch((projectMember) -> projectMember.user().equals(user)))
                 .toList();
     }
-    
+
 }

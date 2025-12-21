@@ -2,12 +2,9 @@ package org.lab.services;
 
 import java.util.List;
 
-import org.lab.dto.ProjectDTO;
 import org.lab.dto.UserDTO;
 import org.lab.model.BugReport.BugReport;
 import org.lab.model.ProjectModel.Project;
-import org.lab.model.ProjectModel.ProjectMember;
-import org.lab.model.ProjectModel.ProjectRole;
 import org.lab.model.TaskModel.Task;
 import org.lab.model.UserModel.User;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
@@ -36,16 +33,6 @@ public class UserService {
 
         var userDTO = new UserDTO(email, name);
         return userRepo.save(userDTO);
-    }
-
-    public Project createProject(String name, String managerUserId) {
-        return userRepo.getUserById(managerUserId)
-                .map((user) -> {
-                    var projectManager = new ProjectMember(user, ProjectRole.MANAGER);
-                    var projectDTO = new ProjectDTO(name, projectManager);
-                    return projectRepo.save(projectDTO);
-                })
-                .orElseThrow(() -> new IllegalArgumentException("no such user " + managerUserId));
     }
 
     public List<Project> getUserProjects(String userId) {
