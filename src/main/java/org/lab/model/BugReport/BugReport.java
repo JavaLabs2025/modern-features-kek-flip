@@ -1,7 +1,6 @@
 package org.lab.model.BugReport;
 
 import org.lab.model.ProjectModel.Project;
-import org.lab.model.ProjectModel.ProjectMember;
 import org.lab.model.TicketModel.Ticket;
 
 public final class BugReport extends Ticket<BugReportStatus, BugReportRole> {
@@ -15,9 +14,5 @@ public final class BugReport extends Ticket<BugReportStatus, BugReportRole> {
 
     public Project getProject() {
         return project;
-    }
-
-    public void addTester(ProjectMember testerProjectMember) {
-        addToTicker(BugReportRole.TESTER, testerProjectMember);
     }
 }

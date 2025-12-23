@@ -1,6 +1,7 @@
 package org.lab.services;
 
 import org.lab.dto.BugReportDTO;
+import org.lab.model.BugReport.BugReportRole;
 import org.lab.model.BugReport.BugReportStatus;
 import org.lab.model.TaskModel.TaskStatus;
 import org.lab.repositories.BugReportRepo.BugReportRepo;
@@ -31,21 +32,22 @@ public class BugReportService {
         return bugReport.getId();
     }
 
-    public void addTesterToBugReport(String updaterId, String taskId, String testerId) {
-        var testerUser = userRepo.getUserById(testerId)
+    public void addMemberToBugReport(String updaterId, String taskId, String memberId, BugReportRole role) {
+        var testerUser = userRepo.getUserById(memberId)
                 .map((user) -> user)
-                .orElseThrow(() -> new IllegalArgumentException("no such user " + testerId));
+                .orElseThrow(() -> new IllegalArgumentException("no such user " + memberId));
 
         var bugReport = accessControl.getBugReportForMembersUpdateIfHasAccess(updaterId, taskId);
         var project = bugReport.getProject();
 
-        var testerProjectMember = project.getMembers().stream()
-                .filter((projectMember) -> projectMember.user().equals(testerUser)).findFirst()
-                .map((projectMember) -> projectMember)
+        var projectMember = project.getMembers().stream()
+                .filter((p) -> p.user().equals(testerUser)).findFirst()
+                .map((p) -> p)
                 .orElseThrow(
-                        () -> new IllegalArgumentException("no such user " + testerId + " in project " + project.getId()));
+                        () -> new IllegalArgumentException(
+                                "no such user " + memberId + " in project " + project.getId()));
 
-        bugReport.addTester(testerProjectMember);
+        bugReport.addToTicker(role, projectMember);
     }
 
     public BugReportStatus getBugReportStatus(String bugReportId) {

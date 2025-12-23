@@ -1,6 +1,7 @@
 package org.lab.services;
 
 import org.lab.dto.TaskDTO;
+import org.lab.model.TaskModel.TaskRole;
 import org.lab.model.TaskModel.TaskStatus;
 import org.lab.repositories.BugReportRepo.BugReportRepo;
 import org.lab.repositories.MilestoneRepo.MilestoneRepo;
@@ -30,21 +31,22 @@ public class TaskService {
         return task.getId();
     }
 
-    public void addDevToTask(String updaterId, String taskId, String devId) {
-        var devUser = userRepo.getUserById(devId)
+    public void addMemberToTask(String updaterId, String taskId, String memberId, TaskRole role) {
+        var devUser = userRepo.getUserById(memberId)
                 .map((user) -> user)
-                .orElseThrow(() -> new IllegalArgumentException("no such user " + devId));
+                .orElseThrow(() -> new IllegalArgumentException("no such user " + memberId));
 
         var task = accessControl.getTaskForMembersUpdateIfHasAccess(updaterId, taskId);
         var project = task.getMilestone().getProject();
 
-        var devProjectMember = project.getMembers().stream()
-                .filter((projectMember) -> projectMember.user().equals(devUser)).findFirst()
-                .map((projectMember) -> projectMember)
+        var projectMember = project.getMembers().stream()
+                .filter((p) -> p.user().equals(devUser)).findFirst()
+                .map((p) -> p)
                 .orElseThrow(
-                        () -> new IllegalArgumentException("no such user " + devId + " in project " + project.getId()));
+                        () -> new IllegalArgumentException(
+                                "no such user " + memberId + " in project " + project.getId()));
 
-        task.addDev(devProjectMember);
+        task.addToTicker(role, projectMember);
     }
 
     public TaskStatus getTaskStatus(String taskId) {
