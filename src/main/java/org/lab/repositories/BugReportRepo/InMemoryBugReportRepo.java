@@ -14,9 +14,10 @@ public class InMemoryBugReportRepo implements BugReportRepo {
     private final Map<UUID, BugReport> store = new HashMap<>();
 
     @Override
-    public BugReport saveBugReport(BugReportDTO bugReportDTO) {
+    public BugReport save(BugReportDTO bugReportDTO) {
         var uuid = UUID.randomUUID();
-        var bugReport = new BugReport(uuid.toString(), bugReportDTO.name(), bugReportDTO.description());
+        var bugReport = new BugReport(uuid.toString(), bugReportDTO.project(), bugReportDTO.name(),
+                bugReportDTO.description());
         store.put(uuid, bugReport);
         return bugReport;
     }

@@ -8,7 +8,7 @@ import org.lab.model.TaskModel.Task;
 import org.lab.model.UserModel.User;
 
 public interface TaskRepo {
-    Task saveTask(TaskDTO taskDTO);
+    Task save(TaskDTO taskDTO);
 
     List<Task> getUserTasks(User user);
 

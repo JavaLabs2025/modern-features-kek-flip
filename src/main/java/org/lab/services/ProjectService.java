@@ -3,6 +3,7 @@ package org.lab.services;
 import org.lab.dto.ProjectDTO;
 import org.lab.model.ProjectModel.ProjectMember;
 import org.lab.model.ProjectModel.ProjectRole;
+import org.lab.repositories.BugReportRepo.BugReportRepo;
 import org.lab.repositories.MilestoneRepo.MilestoneRepo;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
 import org.lab.repositories.TaskRepo.TaskRepo;
@@ -14,11 +15,12 @@ public class ProjectService {
 
     private final AccessControl accessControl;
 
-    public ProjectService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo, TaskRepo taskRepo) {
+    public ProjectService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo, TaskRepo taskRepo,
+            BugReportRepo bugReportRepo) {
         this.userRepo = userRepo;
         this.projectRepo = projectRepo;
 
-        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo);
+        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo, bugReportRepo);
     }
 
     public String createProject(String name, String managerUserId) {
@@ -32,7 +34,7 @@ public class ProjectService {
     }
 
     public void updateLead(String managerId, String projectId, String leadId) {
-        var project = accessControl.getProjectIfHasAccess(managerId, projectId);
+        var project = accessControl.getProjectForUpdateLeadIfHasAccess(managerId, projectId);
         var leadUser = userRepo.getUserById(leadId)
                 .map((user) -> user)
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + leadId));
@@ -43,7 +45,7 @@ public class ProjectService {
     }
 
     public void addMember(String managerId, String projectId, String memberId, ProjectRole role) {
-        var project = accessControl.getProjectIfHasAccess(managerId, projectId);
+        var project = accessControl.getProjectForAddMemberIfHasAccess(managerId, projectId);
         var memberUser = userRepo.getUserById(memberId)
                 .map((user) -> user)
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + memberId));

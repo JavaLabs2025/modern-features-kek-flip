@@ -8,7 +8,7 @@ import org.lab.model.BugReport.BugReport;
 import org.lab.model.UserModel.User;
 
 public interface BugReportRepo {
-    BugReport saveBugReport(BugReportDTO bugReportDTO);
+    BugReport save(BugReportDTO bugReportDTO);
 
     List<BugReport> getUserBugReports(User user);
 

@@ -2,6 +2,7 @@ package org.lab.services;
 
 import org.lab.dto.TaskDTO;
 import org.lab.model.TaskModel.TaskStatus;
+import org.lab.repositories.BugReportRepo.BugReportRepo;
 import org.lab.repositories.MilestoneRepo.MilestoneRepo;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
 import org.lab.repositories.TaskRepo.TaskRepo;
@@ -14,17 +15,17 @@ public class TaskService {
     private final AccessControl accessControl;
 
     public TaskService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo,
-            TaskRepo taskRepo) {
+            TaskRepo taskRepo, BugReportRepo bugReportRepo) {
         this.userRepo = userRepo;
         this.taskRepo = taskRepo;
 
-        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo);
+        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo, bugReportRepo);
     }
 
     public String createTask(String creatorId, String milestoneId, String name, String description) {
         var milestone = accessControl.getMilestoneIfHasAccess(creatorId, milestoneId);
         var taskDTO = new TaskDTO(milestone, name, description);
-        var task = taskRepo.saveTask(taskDTO);
+        var task = taskRepo.save(taskDTO);
         milestone.addTask(task);
         return task.getId();
     }

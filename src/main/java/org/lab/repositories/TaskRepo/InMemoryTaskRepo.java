@@ -14,7 +14,7 @@ public class InMemoryTaskRepo implements TaskRepo {
     private final Map<UUID, Task> store = new HashMap<>();
 
     @Override
-    public Task saveTask(TaskDTO taskDTO) {
+    public Task save(TaskDTO taskDTO) {
         var uuid = UUID.randomUUID();
         var task = new Task(uuid.toString(), taskDTO.milestone(), taskDTO.name(), taskDTO.description());
         store.put(uuid, task);
