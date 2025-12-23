@@ -6,10 +6,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+import org.lab.model.ProjectModel.Project;
 import org.lab.model.TaskModel.Task;
 
 public class Milestone {
-    private String id;
+    private final String id;
+    private final Project project;
     private String name;
     private LocalDate start;
     private LocalDate end;
@@ -17,8 +19,9 @@ public class Milestone {
 
     private final List<Task> tasks;
 
-    public Milestone(String id, String name, LocalDate start, LocalDate end) {
+    public Milestone(String id, Project project, String name, LocalDate start, LocalDate end) {
         this.id = Objects.requireNonNull(id);
+        this.project = project;
         this.name = Objects.requireNonNull(name);
         this.start = Objects.requireNonNull(start);
         this.end = Objects.requireNonNull(end);
@@ -28,6 +31,10 @@ public class Milestone {
 
     public String getId() {
         return id;
+    }
+
+    public Project getProject() {
+        return project;
     }
 
     public String getName() {

@@ -2,5 +2,7 @@ package org.lab.dto;
 
 import java.time.LocalDate;
 
-public record MilestoneDTO(String name, LocalDate start, LocalDate end) {
+import org.lab.model.ProjectModel.Project;
+
+public record MilestoneDTO(Project project, String name, LocalDate start, LocalDate end) {
 }
