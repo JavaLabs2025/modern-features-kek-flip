@@ -6,23 +6,25 @@ import org.lab.dto.UserDTO;
 import org.lab.model.BugReport.BugReport;
 import org.lab.model.ProjectModel.Project;
 import org.lab.model.TaskModel.Task;
-import org.lab.model.UserModel.User;
+import org.lab.repositories.BugReportRepo.BugReportRepo;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
-import org.lab.repositories.TicketRepo.TicketRepo;
+import org.lab.repositories.TaskRepo.TaskRepo;
 import org.lab.repositories.UserRepo.UserRepo;
 
 public class UserService {
     private final UserRepo userRepo;
     private final ProjectRepo projectRepo;
-    private final TicketRepo ticketRepo;
+    private final TaskRepo ticketRepo;
+    private final BugReportRepo bugReportRepo;
 
-    public UserService(UserRepo userRepo, ProjectRepo projectRepo, TicketRepo ticketRepo) {
+    public UserService(UserRepo userRepo, ProjectRepo projectRepo, TaskRepo taskRepo, BugReportRepo bugReportRepo) {
         this.userRepo = userRepo;
         this.projectRepo = projectRepo;
-        this.ticketRepo = ticketRepo;
+        this.ticketRepo = taskRepo;
+        this.bugReportRepo = bugReportRepo;
     }
 
-    public User registerUser(String name, String email) {
+    public String registerUser(String name, String email) {
         if (name == "") {
             throw new IllegalArgumentException("user name cannot be empty");
         }
@@ -32,7 +34,7 @@ public class UserService {
         }
 
         var userDTO = new UserDTO(email, name);
-        return userRepo.save(userDTO);
+        return userRepo.save(userDTO).id();
     }
 
     public List<Project> getUserProjects(String userId) {
@@ -49,7 +51,7 @@ public class UserService {
 
     List<BugReport> getUserBugReports(String userId) {
         return userRepo.getUserById(userId)
-                .map((user) -> ticketRepo.getUserBugReports(user))
+                .map((user) -> bugReportRepo.getUserBugReports(user))
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + userId));
     }
 }

@@ -1,11 +1,11 @@
 package org.lab.services;
 
 import org.lab.dto.ProjectDTO;
-import org.lab.model.ProjectModel.Project;
 import org.lab.model.ProjectModel.ProjectMember;
 import org.lab.model.ProjectModel.ProjectRole;
 import org.lab.repositories.MilestoneRepo.MilestoneRepo;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
+import org.lab.repositories.TaskRepo.TaskRepo;
 import org.lab.repositories.UserRepo.UserRepo;
 
 public class ProjectService {
@@ -14,25 +14,25 @@ public class ProjectService {
 
     private final AccessControl accessControl;
 
-    public ProjectService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo) {
+    public ProjectService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo, TaskRepo taskRepo) {
         this.userRepo = userRepo;
         this.projectRepo = projectRepo;
 
-        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo);
+        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo);
     }
 
-    public Project createProject(String name, String managerUserId) {
+    public String createProject(String name, String managerUserId) {
         return userRepo.getUserById(managerUserId)
                 .map((user) -> {
                     var projectManager = new ProjectMember(user, ProjectRole.MANAGER);
                     var projectDTO = new ProjectDTO(name, projectManager);
-                    return projectRepo.save(projectDTO);
+                    return projectRepo.save(projectDTO).getId();
                 })
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + managerUserId));
     }
 
-    public Project updateLead(String managerId, String projectId, String leadId) {
-        var project = accessControl.getProjectIfManager(managerId, projectId);
+    public void updateLead(String managerId, String projectId, String leadId) {
+        var project = accessControl.getProjectIfHasAccess(managerId, projectId);
         var leadUser = userRepo.getUserById(leadId)
                 .map((user) -> user)
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + leadId));
@@ -40,17 +40,15 @@ public class ProjectService {
         var projectLead = new ProjectMember(leadUser, ProjectRole.LEAD);
         project.addMember(projectLead);
         project.setLead(projectLead);
-        return project;
     }
 
-    public Project addMember(String managerId, String projectId, String memberId, ProjectRole role) {
-        var project = accessControl.getProjectIfManager(managerId, projectId);
+    public void addMember(String managerId, String projectId, String memberId, ProjectRole role) {
+        var project = accessControl.getProjectIfHasAccess(managerId, projectId);
         var memberUser = userRepo.getUserById(memberId)
                 .map((user) -> user)
                 .orElseThrow(() -> new IllegalArgumentException("no such user " + memberId));
 
         var projectLead = new ProjectMember(memberUser, role);
         project.addMember(projectLead);
-        return project;
     }
 }

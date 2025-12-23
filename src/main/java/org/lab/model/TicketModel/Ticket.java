@@ -47,7 +47,7 @@ public abstract class Ticket<TStatus, TRole> {
         this.description = Objects.requireNonNull(description);
     }
 
-    public void addToTicker(TRole role, ProjectMember member) {
+    protected void addToTicker(TRole role, ProjectMember member) {
         members.putIfAbsent(role, new ArrayList<>());
         members.get(role).add(member);
     }

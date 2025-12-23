@@ -31,7 +31,7 @@ public class Project {
         bugReports = new HashSet<>();
     }
 
-      public String getId() {
+    public String getId() {
         return id;
     }
 
@@ -96,6 +96,15 @@ public class Project {
     }
 
     public void addMilestone(Milestone milestone) {
+        if (!milestone.getProject().getId().equals(id)) {
+            String message = new StringBuilder()
+                    .append("cannot add ").append(milestone.getId()).append(" to project ").append(id).append((". "))
+                    .append(milestone.getId()).append(" already in project ").append(milestone.getProject().getId())
+                    .toString();
+
+            throw new IllegalArgumentException(message);
+        }
+
         milestones.add(milestone);
     }
 

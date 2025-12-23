@@ -1,0 +1,59 @@
+package org.lab.services;
+
+import org.lab.dto.TaskDTO;
+import org.lab.model.TaskModel.TaskStatus;
+import org.lab.repositories.MilestoneRepo.MilestoneRepo;
+import org.lab.repositories.ProjectRepo.ProjectRepo;
+import org.lab.repositories.TaskRepo.TaskRepo;
+import org.lab.repositories.UserRepo.UserRepo;
+
+public class TaskService {
+    private final UserRepo userRepo;
+    private final TaskRepo taskRepo;
+
+    private final AccessControl accessControl;
+
+    public TaskService(UserRepo userRepo, ProjectRepo projectRepo, MilestoneRepo milestoneRepo,
+            TaskRepo taskRepo) {
+        this.userRepo = userRepo;
+        this.taskRepo = taskRepo;
+
+        this.accessControl = new AccessControl(userRepo, projectRepo, milestoneRepo, taskRepo);
+    }
+
+    public String createTask(String creatorId, String milestoneId, String name, String description) {
+        var milestone = accessControl.getMilestoneIfHasAccess(creatorId, milestoneId);
+        var taskDTO = new TaskDTO(milestone, name, description);
+        var task = taskRepo.saveTask(taskDTO);
+        milestone.addTask(task);
+        return task.getId();
+    }
+
+    public void addDevToTask(String updaterId, String taskId, String devId) {
+        var devUser = userRepo.getUserById(devId)
+                .map((user) -> user)
+                .orElseThrow(() -> new IllegalArgumentException("no such user " + devId));
+
+        var task = accessControl.getTaskForMembersUpdateIfHasAccess(updaterId, taskId);
+        var project = task.getMilestone().getProject();
+
+        var devProjectMember = project.getMembers().stream()
+                .filter((projectMember) -> projectMember.user().equals(devUser)).findFirst()
+                .map((projectMember) -> projectMember)
+                .orElseThrow(
+                        () -> new IllegalArgumentException("no such user " + devId + " in project " + project.getId()));
+
+        task.addDev(devProjectMember);
+    }
+
+    public TaskStatus getTaskStatus(String taskId) {
+        return taskRepo.getTaskById(taskId)
+                .map((task) -> task.getStatus())
+                .orElseThrow(() -> new IllegalArgumentException("no such task " + taskId));
+    }
+
+    public void updateTaskStatus(String updaterId, String taskId, TaskStatus status) {
+        var task = accessControl.getTaskForStatusUpdateIfHasAccess(updaterId, taskId);
+        task.setStatus(status);
+    }
+}

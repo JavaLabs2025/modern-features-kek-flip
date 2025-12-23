@@ -1,4 +1,6 @@
 package org.lab.dto;
 
-public record TaskDTO(String name, String description) {
+import org.lab.model.MilestoneModel.Milestone;
+
+public record TaskDTO(Milestone milestone, String name, String description) {
 }
