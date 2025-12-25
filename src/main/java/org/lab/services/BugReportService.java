@@ -3,7 +3,6 @@ package org.lab.services;
 import org.lab.dto.BugReportDTO;
 import org.lab.model.BugReport.BugReportRole;
 import org.lab.model.BugReport.BugReportStatus;
-import org.lab.model.TaskModel.TaskStatus;
 import org.lab.repositories.BugReportRepo.BugReportRepo;
 import org.lab.repositories.MilestoneRepo.MilestoneRepo;
 import org.lab.repositories.ProjectRepo.ProjectRepo;
@@ -56,8 +55,8 @@ public class BugReportService {
                 .orElseThrow(() -> new IllegalArgumentException("no such bug report " + bugReportId));
     }
 
-    public void updateBugReportStatus(String updaterId, String taskId, TaskStatus status) {
-        var task = accessControl.getTaskForStatusUpdateIfHasAccess(updaterId, taskId);
-        task.setStatus(status);
+    public void updateBugReportStatus(String updaterId, String taskId, BugReportStatus status) {
+        var bugReport = accessControl.getBugReportForStatusUpdateIfHasAccess(updaterId, taskId);
+        bugReport.setStatus(status);
     }
 }

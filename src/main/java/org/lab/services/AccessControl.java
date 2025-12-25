@@ -41,10 +41,12 @@ public class AccessControl {
                 .map((projectMember) -> projectMember)
                 .orElseThrow(
                         () -> new IllegalArgumentException(
-                                "no such user " + tester + " in project " + projectToReport.getId()));
+                                "no such user " + tester + " in project "
+                                        + projectToReport.getId()));
 
         if (testerProjectMember.role() != ProjectRole.TESTER && testerProjectMember.role() != ProjectRole.DEV) {
-            throw new IllegalArgumentException("user " + userId + " is not tester or dev of project " + projectId);
+            throw new IllegalArgumentException(
+                    "user " + userId + " is not tester or dev of project " + projectId);
         }
 
         return projectToReport;
@@ -59,8 +61,9 @@ public class AccessControl {
                 .map((project) -> project)
                 .orElseThrow(() -> new IllegalArgumentException("no such project " + projectId));
 
-        if (!managerProject.getManager().equals(manager)) {
-            throw new IllegalArgumentException("user " + userId + " is not manager of project " + projectId);
+        if (!managerProject.getManager().user().equals(manager)) {
+            throw new IllegalArgumentException(
+                    "user " + userId + " is not manager of project " + projectId);
         }
 
         return managerProject;
@@ -75,8 +78,9 @@ public class AccessControl {
                 .map((project) -> project)
                 .orElseThrow(() -> new IllegalArgumentException("no such project " + projectId));
 
-        if (!managerProject.getManager().equals(manager)) {
-            throw new IllegalArgumentException("user " + userId + " is not manager of project " + projectId);
+        if (!managerProject.getManager().user().equals(manager)) {
+            throw new IllegalArgumentException(
+                    "user " + userId + " is not manager of project " + projectId);
         }
 
         return managerProject;
@@ -91,8 +95,9 @@ public class AccessControl {
                 .map((project) -> project)
                 .orElseThrow(() -> new IllegalArgumentException("no such project " + projectId));
 
-        if (!managerProject.getManager().equals(manager)) {
-            throw new IllegalArgumentException("user " + userId + " is not manager of project " + projectId);
+        if (!managerProject.getManager().user().equals(manager)) {
+            throw new IllegalArgumentException(
+                    "user " + userId + " is not manager of project " + projectId);
         }
 
         return managerProject;
@@ -109,8 +114,9 @@ public class AccessControl {
 
         var project = projectMilestone.getProject();
 
-        if (!project.getManager().equals(manager)) {
-            throw new IllegalArgumentException("user " + userId + " is not manager of project " + project.getId());
+        if (!project.getManager().user().equals(manager)) {
+            throw new IllegalArgumentException(
+                    "user " + userId + " is not manager of project " + project.getId());
         }
 
         return projectMilestone;
@@ -126,7 +132,7 @@ public class AccessControl {
 
         var project = task.getMilestone().getProject();
 
-        if (!project.getManager().equals(updater) && !project.getLead().equals(updater)) {
+        if (!project.getManager().user().equals(updater) && !project.getLead().user().equals(updater)) {
             throw new IllegalArgumentException(
                     "user " + userId + " is not manager or lead of project " + project.getId());
         }
@@ -144,7 +150,7 @@ public class AccessControl {
 
         var project = bugReport.getProject();
 
-        if (!project.getManager().equals(updater) && !project.getLead().equals(updater)) {
+        if (!project.getManager().user().equals(updater) && !project.getLead().user().equals(updater)) {
             throw new IllegalArgumentException(
                     "user " + userId + " is not manager or lead of project " + project.getId());
         }
@@ -167,7 +173,8 @@ public class AccessControl {
                 .map((projectMember) -> projectMember)
                 .orElseThrow(
                         () -> new IllegalArgumentException(
-                                "no such user " + updater + " in project " + project.getId()));
+                                "no such user " + updater + " in project "
+                                        + project.getId()));
 
         if (updaterProjectMember.role() != ProjectRole.DEV && updaterProjectMember.role() != ProjectRole.LEAD) {
             throw new IllegalArgumentException(
@@ -192,9 +199,11 @@ public class AccessControl {
                 .map((projectMember) -> projectMember)
                 .orElseThrow(
                         () -> new IllegalArgumentException(
-                                "no such user " + updater + " in project " + project.getId()));
+                                "no such user " + updater + " in project "
+                                        + project.getId()));
 
-        if (updaterProjectMember.role() != ProjectRole.DEV && updaterProjectMember.role() != ProjectRole.TESTER) {
+        if (updaterProjectMember.role() != ProjectRole.DEV
+                && updaterProjectMember.role() != ProjectRole.TESTER) {
             throw new IllegalArgumentException(
                     "user " + userId + " is not dev or tester of project " + project.getId());
         }
