@@ -51,7 +51,7 @@ public class BugReportService {
 
     public BugReportStatus getBugReportStatus(String bugReportId) {
         return bugReportRepo.getBugReportById(bugReportId)
-                .map((task) -> task.getStatus())
+                .map((report) -> report.getStatus())
                 .orElseThrow(() -> new IllegalArgumentException("no such bug report " + bugReportId));
     }
 
